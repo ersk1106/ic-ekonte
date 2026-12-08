@@ -9,7 +9,8 @@ JSON:
   "note": "備考欄に足す文",
   "cuts": [{"chapter": "①術前の準備", "label": "一般的な合併症",
             "screen": ["●吐き気", "●嘔吐"], "telop": "…",
-            "asset": {"kind": "流用|新規|資料|なし", "ref": "全身麻酔 CUT15", "instr": "…"},
+            "asset": {"kind": "流用|新規|資料|なし", "ref": "全身麻酔 CUT15", "instr": "…",
+                      "image": "流用元の画像のパス（あれば PICTURE 欄に貼る）"},
             "narration": "…", "check": "要確認の内容"}],
   "questions": [{"to": "病院", "q": "…", "why": "…"}]
 }
@@ -19,6 +20,10 @@ import json, re, sys, zipfile, shutil, os
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
+from openpyxl.drawing.image import Image as XLImage
+from openpyxl.drawing.spreadsheet_drawing import OneCellAnchor, AnchorMarker
+from openpyxl.drawing.xdr import XDRPositiveSize2D
+from openpyxl.utils.units import pixels_to_EMU
 
 FONT = "游ゴシック"
 thin = Side(style="thin", color="808080")
@@ -26,6 +31,7 @@ BOX = Border(left=thin, right=thin, top=thin, bottom=thin)
 HEAD = PatternFill("solid", fgColor="404040")
 LABEL = PatternFill("solid", fgColor="595959")
 CHK_FILL = PatternFill("solid", fgColor="FFFFFF")
+IMG_W, IMG_H = 360, 203  # PICTURE欄に貼る画像の大きさ（px、16:9）
 KIND_COLOR = {"流用": "1F5C99", "新規": "C00000", "資料": "7030A0", "なし": "595959"}
 
 
@@ -114,9 +120,11 @@ def build(spec, out):
         ws[f"C{r}"].alignment = Alignment(horizontal="center", vertical="center")
         ws[f"C{r}"].fill = CHK_FILL
         ws[f"C{r}"].font = Font(name=FONT, size=10.5, color="000001")  # チェック欄の印（後でチェックボックスにする）
-        pic = picture_text(c)
+        a = c.get("asset") or {}
+        img = a.get("image") if a.get("image") and os.path.exists(a.get("image")) else None
+        pic = "" if img else picture_text(c)
         ws[f"D{r}"] = pic
-        kind = (c.get("asset") or {}).get("kind", "なし")
+        kind = a.get("kind", "なし")
         ws[f"D{r}"].font = f(size=10, color=KIND_COLOR.get(kind, "000000") if kind == "新規" else "000000")
         ws[f"D{r}"].alignment = Alignment(wrap_text=True, vertical="top")
         ws.merge_cells(f"D{r}:G{r}")
@@ -124,13 +132,25 @@ def build(spec, out):
         ws[f"H{r}"].font = f(size=11)
         ws[f"H{r}"].alignment = Alignment(wrap_text=True, vertical="top")
         ws.merge_cells(f"H{r}:K{r}")
-        ws[f"L{r}"] = c.get("check", "")
+        chk = c.get("check", "")
+        if img and a.get("instr"):
+            chk = ("画像：" + a["instr"] + ("\n" + chk if chk else ""))
+        ws[f"L{r}"] = chk
         ws[f"L{r}"].font = f(size=10, color="C00000")
         ws[f"L{r}"].alignment = Alignment(wrap_text=True, vertical="top")
         for col in "BCDEFGHIJKL":
             ws[f"{col}{r}"].border = BOX
-        n = max(est_lines(pic, 28), est_lines(c.get("narration", ""), 30), est_lines(c.get("check", ""), 16), 4)
-        ws.row_dimensions[r].height = min(409, 15 * n + 8)
+        n = max(est_lines(pic, 28), est_lines(c.get("narration", ""), 30), est_lines(chk, 16), 4)
+        h = min(409, 15 * n + 8)
+        if img:
+            h = max(h, IMG_H * 0.75 + 10)
+            pic_img = XLImage(img)
+            w0, h0 = pic_img.width, pic_img.height
+            pic_img.width, pic_img.height = IMG_W, int(IMG_W * h0 / w0)
+            pic_img.anchor = OneCellAnchor(_from=AnchorMarker(col=3, colOff=pixels_to_EMU(4), row=r - 1, rowOff=pixels_to_EMU(4)),
+                                           ext=XDRPositiveSize2D(pixels_to_EMU(pic_img.width), pixels_to_EMU(pic_img.height)))
+            ws.add_image(pic_img)
+        ws.row_dimensions[r].height = h
 
     ws.freeze_panes = "D8"
     ws.page_setup.orientation = "portrait"; ws.page_setup.paperSize = 9
@@ -147,7 +167,7 @@ def build(spec, out):
         a = c.get("asset") or {}
         if not a or a.get("kind") == "なし":
             continue
-        m.append([i + 1, a.get("kind", ""), a.get("ref", ""), a.get("instr", ""), "透過PNG" if a.get("kind") == "新規" else ""])
+        m.append([i + 1, a.get("kind", ""), a.get("ref", ""), a.get("instr", ""), "透過PNG" if a.get("kind") == "新規" else ("画像あり" if a.get("image") and os.path.exists(a["image"]) else "")])
     for j, w in enumerate([6, 8, 26, 70, 10], 1):
         m.column_dimensions[get_column_letter(j)].width = w
     for row in m.iter_rows():
