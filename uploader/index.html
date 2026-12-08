@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>資料の受け渡し</title>
+<meta name="claude:search" content="案件ごとに資料ファイルを預けるための受け渡しページ。案件名を選び、ファイルを落とすと保管され、一覧に残る。Excel・Word・PowerPoint・PDF・画像に対応した、社内用のファイル受付票。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 静かで事務的。社内の受付票。
+   IDEA: 病院の書類受付のトレー（受付印を押して預かる）。
+   PICTURE: 大きなファイル置き場（トレー）そのもの。
+   COLOUR and TYPE: 白地、濃い紺の文字、受付印の朱色を一点だけ。Zen Kaku Gothic New。
+   LAYOUT: 1列。案件→トレー→預かった一覧。 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10161d);--ink:light-dark(#18222d,#e6edf3);--sub:light-dark(#5b6876,#9aa7b4);--line:light-dark(#d9dfe5,#2a3540);--tray:light-dark(#f3f6f8,#17202a);--navy:light-dark(#1d3b5c,#8fb6dd);--seal:#c8372d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+main{max-width:760px;margin:0 auto;padding:clamp(24px,4vw,56px) max(5vw,16px)}
+h1{font-size:34px;line-height:1.1;margin:0 0 6px}
+.lead{color:var(--sub);margin:0 0 28px}
+label{display:block;font-weight:700;margin:0 0 6px}
+input[type=text],textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+textarea{min-height:72px;resize:vertical}
+input:focus-visible,textarea:focus-visible,button:focus-visible,.tray:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
+.row{margin-bottom:18px}
+.tray{position:relative;display:grid;place-items:center;text-align:center;min-height:240px;border:2px dashed var(--line);border-radius:14px;background:var(--tray);padding:28px;cursor:pointer;transition:border-color .2s}
+.tray.on{border-color:var(--navy)}
+.tray svg{width:92px;height:auto;margin-bottom:10px}
+.tray b{display:block;font-size:20px}
+.tray small{color:var(--sub)}
+.tray input{position:absolute;inset:0;opacity:0;cursor:pointer}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+#log{margin:18px 0 0;padding:0;list-style:none}
+#log li{padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.ok{color:var(--navy)}.ng{color:var(--seal)}
+h2{font-size:22px;margin:40px 0 10px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--sub);font-weight:400}
+td.n{text-align:right;white-space:nowrap}
+.seal{display:inline-block;border:2px solid var(--seal);color:var(--seal);border-radius:50%;width:44px;height:44px;line-height:40px;text-align:center;font-size:13px;font-weight:700;transform:rotate(-12deg)}
+.note{color:var(--sub);font-size:14px}
+#state{font-size:14px;color:var(--sub)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:5.5em;margin-inline-start:-6em;color:var(--sub)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<main>
+<h1>資料の受け渡し</h1>
+<p class="lead">案件名を入れて、ファイルをトレーに置いてください。預かった資料は、この一覧とClaudeだけが読めます。</p>
+
+<div class="row">
+  <label for="case">案件名</label>
+  <input type="text" id="case" list="cases" placeholder="例：浦添総合病院_脊椎くも膜下麻酔" autocomplete="off">
+  <datalist id="cases"></datalist>
+</div>
+<div class="row">
+  <label for="memo">メモ（任意）</label>
+  <textarea id="memo" placeholder="例：同意書の最新版。3ページ目の署名欄が変わっています。"></textarea>
+</div>
+
+<div class="tray" id="tray" tabindex="0">
+  <div>
+    <svg viewBox="0 0 120 80" aria-hidden="true"><rect x="10" y="34" width="100" height="40" rx="6" fill="none" stroke="currentColor" stroke-width="3"/><path d="M10 50h28l6 8h32l6-8h28" fill="none" stroke="currentColor" stroke-width="3"/><path d="M60 6v34M48 28l12 12 12-12" fill="none" stroke="#c8372d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <b>ここにファイルを置く</b>
+    <small>または押して選ぶ ／ Excel・Word・PowerPoint・PDF・画像・テキスト（1ファイル32MBまで）</small>
+  </div>
+  <input type="file" id="pick" multiple aria-label="ファイルを選ぶ">
+</div>
+<p id="state">準備中…</p>
+<ul id="log"></ul>
+
+<h2>預かった資料</h2>
+<table class="stack"><thead><tr><th>受付</th><th>案件</th><th>ファイル</th><th>大きさ</th><th>メモ</th></tr></thead><tbody id="list"><tr><td colspan="5" class="note">まだありません。</td></tr></tbody></table>
+<p class="note">Excel・Word・PowerPoint は、このページの中で中身（文字のデータと貼られた画像）に分けて預かります。元のファイルは手元に残してください。</p>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const kb=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+const say=(t,cls)=>{const li=document.createElement('li');li.textContent=t;if(cls)li.className=cls;$('log').prepend(li);return li};
+let assets=null,db=null,rows=[];
+try{const v=localStorage.getItem('case');if(v)$('case').value=v}catch(e){}
+
+const OFFICE=/\.(xlsx|xlsm|docx|pptx)$/i;
+const DIRECT={pdf:'application/pdf',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',webp:'image/webp',svg:'image/svg+xml',txt:'text/plain',csv:'text/csv',md:'text/markdown',json:'application/json'};
+const IMG={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',webp:'image/webp'};
+
+async function unzip(buf){
+  const dv=new DataView(buf),u8=new Uint8Array(buf);let e=-1;
+  for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-65557);i--){if(dv.getUint32(i,true)===0x06054b50){e=i;break}}
+  if(e<0)throw new Error('ZIPとして読めません');
+  const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);const out=[];const td=new TextDecoder();
+  for(let k=0;k<n;k++){
+    const method=dv.getUint16(p+10,true),csize=dv.getUint32(p+20,true),size=dv.getUint32(p+24,true);
+    const fl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),off=dv.getUint32(p+42,true);
+    const name=td.decode(u8.subarray(p+46,p+46+fl));p+=46+fl+xl+cl;
+    if(name.endsWith('/'))continue;
+    const lf=dv.getUint16(off+26,true),lx=dv.getUint16(off+28,true);const data=u8.subarray(off+30+lf+lx,off+30+lf+lx+csize);
+    out.push({name,size,get:async()=>{if(method===0)return new Blob([data]);if(method!==8)throw new Error('圧縮形式に未対応');
+      const s=new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));return await new Response(s).blob()}});
+  }
+  return out;
+}
+
+async function put(blob,type){const r=await assets.upload(new Blob([blob],{type}));return r}
+
+async function handle(file){
+  const c=$('case').value.trim();
+  if(!c){say('案件名を入れてから置いてください。','ng');return}
+  const li=say(file.name+' を預かっています…');
+  const ext=(file.name.split('.').pop()||'').toLowerCase();const parts=[];
+  try{
+    if(OFFICE.test(file.name)){
+      const ents=await unzip(await file.arrayBuffer());let i=0;
+      for(const z of ents){
+        i++;li.textContent=`${file.name}：中身を分けて預かっています（${i}/${ents.length}）`;
+        const zx=(z.name.split('.').pop()||'').toLowerCase();let type=null;
+        if(IMG[zx])type=IMG[zx];else if(/\.(xml|rels)$/i.test(z.name))type='text/plain';
+        if(!type){parts.push({path:z.name,skipped:true,size:z.size});continue}
+        const r=await put(await z.get(),type);parts.push({path:z.name,id:r.id,ct:type,size:r.sizeBytes});
+      }
+    }else if(DIRECT[ext]){
+      const r=await put(file,DIRECT[ext]);parts.push({path:file.name,id:r.id,ct:DIRECT[ext],size:r.sizeBytes});
+    }else{throw new Error('この種類のファイルは預かれません（PDFに書き出してください）')}
+    const id='u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    const row={case:c,name:file.name,size:file.size,kind:OFFICE.test(file.name)?'office':'direct',memo:$('memo').value.trim(),parts,at:new Date().toISOString()};
+    await db.collection('uploads').doc(id).set(row);
+    li.textContent=`${file.name}：預かりました（${kb(file.size)}）`;li.className='ok';
+    try{localStorage.setItem('case',c)}catch(e){}
+  }catch(err){li.textContent=`${file.name}：失敗しました。${err&&err.message||err}`;li.className='ng'}
+}
+
+async function run(files){if(!assets||!db){say('まだ準備ができていません。少し待ってからもう一度置いてください。','ng');return}
+  for(const f of files)await handle(f);}
+
+const tray=$('tray');
+['dragenter','dragover'].forEach(t=>tray.addEventListener(t,e=>{e.preventDefault();tray.classList.add('on')}));
+['dragleave','drop'].forEach(t=>tray.addEventListener(t,e=>{e.preventDefault();tray.classList.remove('on')}));
+tray.addEventListener('drop',e=>run([...e.dataTransfer.files]));
+$('pick').addEventListener('change',e=>{run([...e.target.files]);e.target.value=''});
+tray.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('pick').click()}});
+
+function render(){
+  const tb=$('list');
+  if(!rows.length){tb.innerHTML='<tr><td colspan="5" class="note">まだありません。</td></tr>';return}
+  tb.innerHTML=rows.map(r=>{const d=new Date(r.at);const t=`${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+    return `<tr><td><span class="seal">受</span> ${esc(t)}</td><td>${esc(r.case)}</td><td>${esc(r.name)}</td><td class="n">${esc(kb(r.size||0))}</td><td>${esc(r.memo)}</td></tr>`}).join('');
+  $('cases').innerHTML=[...new Set(rows.map(r=>r.case))].map(c=>`<option value="${esc(c)}">`).join('');
+}
+
+(async()=>{
+  const timer=setTimeout(()=>{$('state').textContent='接続に時間がかかっています。開き直してください。'},10000);
+  try{
+    [assets,db]=await Promise.all([claude.use('assets'),claude.use('db')]);
+    if(!assets||!db){clearTimeout(timer);$('state').textContent='このページを作った人（編集できる人）だけが使えます。';return}
+    db.collection('uploads').orderBy('at','desc').onSnapshot(s=>{clearTimeout(timer);rows=s.docs.map(d=>d.data());render();$('state').textContent='準備ができました。'},err=>{clearTimeout(timer);$('state').textContent='一覧を読めませんでした：'+(err&&err.message||err)});
+  }catch(err){clearTimeout(timer);$('state').textContent='準備に失敗しました：'+(err&&err.message||err)}
+})();
+}
+</script>
+</body>
+</html>

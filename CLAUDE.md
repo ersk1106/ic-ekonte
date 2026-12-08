@@ -15,4 +15,7 @@ seo-tools（株式会社Con-fer）とは別の案件。混ぜない。
 - 案件（1ol_299KfdtdmygwhdcgtgPQqiNMy7At2）：浦添総合病院の7フォルダ（中身はまだ空）
 
 ## 状況（2026-12-08）
-- 書き方の決まりの案 docs/style_guide.md（v0.1・麻酔）をユーザーに確認依頼中。
+- 書き方の決まり docs/style_guide.md（v0.2・麻酔）。病院の赤字は決まりに入れない（ユーザー指示）。PICTURE は文字で書く B形式。読む速さ約4.7字/秒はおおむね合っている（ユーザー回答）。
+- 書き出し：`python3 tools/build_ekonte.py <絵コンテ.json> <出力.xlsx>`（修正欄は元の様式と同じセルのチェックボックス、作成者はメディカスタッフプロモーション）。
+- 資料の受け渡しページ（非公開Artifact）https://claude.ai/artifact/BszpT33qpa4woqQMR8Syxa （slug 581a34ee-3e3f-4e4f-943d-c912f7dc074f）。Excel/Word/PowerPoint はブラウザ内で展開して画像・XMLを assets に、記録は db の uploads（case・name・memo・parts[path,id]）。読むときは db_list → read_asset で中身を集めて組み立て直す。
+- 浦添総合病院（全身麻酔は作成済み＝A）：同意書なしで提案用の6本（全身+硬膜外・脊椎くも膜下・脊椎くも膜下+硬膜外・脊椎くも膜下+下肢ブロック・全身+上肢ブロック・全身+腹部ブロック）を作成し、ユーザーに渡した（2026-12-08）。中身の元（content/urasoe.py）はリポジトリ外。合併症の部品が対象とする「全身麻酔＋下肢の神経ブロック」はフォルダがない→作るか確認中。
