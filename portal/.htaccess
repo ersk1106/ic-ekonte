@@ -1,0 +1,21 @@
+Options -Indexes
+DirectoryIndex index.php
+
+# 外から開けてはいけないファイル（設定・部品・作業用）
+<FilesMatch "^(config\.php|config\.sample\.php|composer\.(json|lock)|build_assets\.py|make_zip\.sh|README\.md|\.user\.ini)$">
+  Require all denied
+</FilesMatch>
+RedirectMatch 403 ^.*/(vendor|inc|storage|assets_src)/
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "same-origin"
+</IfModule>
+
+# 参考資料（最大20MB）・ナビ子様に渡す資料（最大30MB）を受け取れるように
+<IfModule mod_php.c>
+  php_value upload_max_filesize 32M
+  php_value post_max_size 40M
+  php_value max_execution_time 300
+</IfModule>

@@ -1,0 +1,5 @@
+/* 本番版で足した見た目 */
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
+.uploader select{max-width:240px}
+.ok{background:#f1fbf3;border:1px solid #8ccf9b;border-radius:8px;padding:8px 12px}
+#learn{margin-top:8px}

@@ -1,0 +1,10 @@
+{
+    "name": "msp/icnavi-portal",
+    "description": "ICナビ 映像制作ダッシュボード（Claude API を使う部分）",
+    "require": {
+        "php": ">=8.1",
+        "anthropic-ai/sdk": "^1.21",
+        "guzzlehttp/guzzle": "^7"
+    },
+    "config": { "optimize-autoloader": true }
+}
