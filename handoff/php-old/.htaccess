@@ -1,0 +1,11 @@
+Options -Indexes
+<Files "config.php">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+</Files>
+# 大きめのファイルも分割アップロードで送るため、1回あたりは8MBあれば足りる
+<IfModule mod_php.c>
+  php_value upload_max_filesize 16M
+  php_value post_max_size 20M
+</IfModule>
