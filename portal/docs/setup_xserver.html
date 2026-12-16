@@ -16,16 +16,35 @@ ul{padding-left:1.3em}
 @media print{body{font-size:12.5px;padding:0}h2{margin-top:20px}}
 </style></head><body>
 <h1>ICナビ 映像制作ダッシュボード<br>エックスサーバーへの設置手順</h1>
-<p>御社のエックスサーバーに、病院とのやり取り（絵コンテの確認・赤入れ・動画の確認）とナビ子のダッシュボードを置く手順です。所要時間はおよそ30分です。<br>
+<p>御社のエックスサーバーに、病院とのやり取り（絵コンテの確認・赤入れ・動画の確認）とナビ子のダッシュボードを置く手順です。所要時間はおよそ30分です。下の「（ドメイン）」は、今回は <code>xs948140.xsrv.jp</code> と読み替えてください。<br>
 <span class="note">※ エックスサーバーの画面の名前は、変わっていることがあります。見つからないときは、サーバーパネル上部の検索に言葉を入れてください。</span></p>
 
+
+<div class="warn" style="margin-top:18px">
+<b>今回の試験設置：初期ドメイン xs948140.xsrv.jp</b>（独自ドメインなし）
+<table style="margin-top:6px;background:#fff">
+<tr><th>ファイルを上げる場所</th><td><code>xs948140.xsrv.jp/public_html/</code></td></tr>
+<tr><th>できあがるURL</th><td>御社の画面：<code>https://xs948140.xsrv.jp/icnavi/admin/</code><br>初期設定：<code>https://xs948140.xsrv.jp/icnavi/install.php</code></td></tr>
+<tr><th>保存フォルダ（4章）</th><td><code>/home/xs948140/icnavi_storage</code>（自動で入ります）</td></tr>
+<tr><th>送信元のメール（4章）</th><td><code>noreply@xs948140.xsrv.jp</code>（試験用）</td></tr>
+<tr><th>サイト全体のID・パスワード</th><td>0章の「アクセス制限」で、開く人全員に共通のID・パスワードを求めます（試験中だけ）</td></tr>
+</table>
+</div>
 <h2>用意するもの</h2>
 <ul>
 <li>エックスサーバーの「サーバーパネル」にログインできるアカウント</li>
-<li>置くドメイン（例：御社のサイトのドメイン）。できあがるURLは <code>https://（ドメイン）/icnavi/</code> になります</li>
+<li>置くドメイン（今回は <code>xs948140.xsrv.jp</code>）。できあがるURLは <code>https://（ドメイン）/icnavi/</code> になります</li>
 <li>お渡ししたファイル2つ：<code>icnavi-portal.zip</code>（本体）と <code>unzip.php</code>（サーバーの上で展開するためのもの）</li>
 <li>Claude API のキー（ナビ子用）は、あとからでも入れられます（6章）</li>
 </ul>
+
+<h2>0. サイト全体にID・パスワードをかける（試験中）</h2>
+<p>ファイルを上げる<b>前に</b>かけておきます。こうすると、ID・パスワードを知らない人は、御社の画面も病院の画面も開けません（ブラウザが最初にID・パスワードを聞きます）。</p>
+<div class="step"><b class="n">1</b>サーバーパネルの <span class="ui">アクセス制限</span> を開き、ドメイン <code>xs948140.xsrv.jp</code> を選びます。</div>
+<div class="step"><b class="n">2</b><span class="ui">ユーザー設定</span> のタブで、IDとパスワードを追加します（例：ID <code>icnavi</code>、パスワードは長めの英数字）。控えておきます。</div>
+<div class="step"><b class="n">3</b><span class="ui">アクセス制限</span> のタブに戻り、一番上のフォルダ（<code>public_html</code>）を <b>ON</b> にします。中のフォルダ（icnavi など）にも同じ制限がかかります。</div>
+<div class="step"><b class="n">4</b>ブラウザで <code>https://xs948140.xsrv.jp/</code> を開き、ID・パスワードを聞かれることを確認します。</div>
+<p class="note">※ 試験で病院の方に使ってもらうときは、病院のURL・暗証番号に加えて、このID・パスワードもお伝えください。本番で使い始めるときは、ここをOFFにします（病院の方はURL＋暗証番号だけで入れる形になります）。<br>※ ID・パスワードは、ダッシュボードのスタッフのログイン（メールアドレス＋パスワード）とは別のものです。</p>
 
 <h2>1. PHPのバージョンを確認する</h2>
 <div class="step"><b class="n">1</b>サーバーパネルの <span class="ui">PHP Ver.切替</span> を開き、置くドメインを選びます。</div>

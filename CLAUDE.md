@@ -27,3 +27,4 @@ seo-tools（株式会社Con-fer）とは別の案件。混ぜない。
 - **本番サーバー版（PHP）を作り直した**：`portal/`（README.md に設置手順）。お試し版の画面（病院単位・営業担当・作成ツール内蔵・ナビ子・参考資料・保留・修正版OK/NO・これまでの動画・見積もり判定・学習コーナー）を PHP＋MySQL で動かす。ナビ子は ai.php が Claude API（公式PHP SDK、モデル claude-opus-5-5、断られたとき別モデルが引き継ぐ server-side fallback 入り）に中継、APIキーは config.php だけ。暗証番号はハッシュで保存（作った直後だけ表示）。
 - ZIP：`cd portal && sh make_zip.sh` → dist/icnavi-portal.zip（約7MB、vendor 込み）。tool.js・app.css・template.js は `build_assets.py` で handoff から作る。
 - ローカルの通しテスト（php -S＋MariaDB＋疑似API）は済み。未実施：本物のAPIキーでの呼び出し、サーバーへの設置、HANDOFF.md の残り（2〜4）。
+- 設置（2026-12-16）：install.php の画面で config.php を作る（inc/setup_wizard.php）、APIキーは「スタッフ・設定」から（保存フォルダの ai_key.php）、サーバー上で展開する unzip.php。手順書 portal/docs/setup_xserver.html。**試験設置先はエックスサーバーの初期ドメイン https://xs948140.xsrv.jp/icnavi/ 、サイト全体にベーシック認証（アクセス制限、試験中だけ。本番でOFF）**。Apache＋ベーシック認証の下で全体の流れを確認済み。ユーザーが設置作業中（こちらからはアップロードできない）。
