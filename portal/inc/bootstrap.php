@@ -13,6 +13,17 @@ if (!defined('ANTHROPIC_API_KEY')) define('ANTHROPIC_API_KEY', '');
 if (!defined('AI_MODEL')) define('AI_MODEL', 'claude-opus-5-5');
 if (!defined('AI_CLIENT_DAILY_LIMIT')) define('AI_CLIENT_DAILY_LIMIT', 60);
 
+// Claude API のキー：config.php に書いてあればそれを、なければ管理画面（スタッフ）から入れたもの（保存フォルダの ai_key.php）を使う
+function ai_key_file(): string { return rtrim(STORAGE_DIR, '/') . '/ai_key.php'; }
+function ai_key(): string
+{
+    static $k = null;
+    if ($k !== null) return $k;
+    $k = (string)ANTHROPIC_API_KEY;
+    if ($k === '' && is_file(ai_key_file())) { $v = include ai_key_file(); $k = is_string($v) ? $v : ''; }
+    return $k;
+}
+
 mb_language('Japanese');
 mb_internal_encoding('UTF-8');
 date_default_timezone_set('Asia/Tokyo');

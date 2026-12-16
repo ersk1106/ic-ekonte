@@ -45,7 +45,7 @@ if (!$me) {
     exit;
 }
 
-page_start('病院の一覧', 'admin', $title, h($me['name']) . '　<a href="staff.php">スタッフ</a>　<a href="logout.php">ログアウト</a>');
+page_start('病院の一覧', 'admin', $title, h($me['name']) . '　<a href="staff.php">スタッフ・設定</a>　<a href="logout.php">ログアウト</a>');
 echo '<main id="app"><p class="muted">読み込み中…</p></main>';
 echo '<script>window.BOOT = ' . boot_json(['base' => BASE_URL, 'api' => BASE_URL . '/api.php', 'csrf' => csrf_token(), 'me' => $me['name']]) . ';</script>';
 echo '<script src="' . h(BASE_URL) . '/assets/staff.js?v=' . h(asset_ver()) . '"></script></body></html>';

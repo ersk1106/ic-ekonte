@@ -6,7 +6,7 @@ $me = require_staff_page();
 $names = array_column(q('SELECT name FROM hospitals ORDER BY name')->fetchAll(), 'name');
 page_start('ナビ子様の学習コーナー', 'admin', h(COMPANY_NAME) . '｜' . h(SERVICE_NAME) . ' 映像制作ダッシュボード', '<a href="index.php">← 病院の一覧</a>　' . h($me['name']));
 echo '<main id="app"><div id="learn"></div></main>';
-echo '<script>window.BOOT = ' . boot_json(['role' => 'staff', 'base' => BASE_URL, 'api' => BASE_URL . '/api.php', 'ai' => BASE_URL . '/ai.php', 'csrf' => csrf_token(), 'me' => $me['name'], 'aiOff' => ANTHROPIC_API_KEY === '', 'hospitalNames' => $names]) . ';</script>';
+echo '<script>window.BOOT = ' . boot_json(['role' => 'staff', 'base' => BASE_URL, 'api' => BASE_URL . '/api.php', 'ai' => BASE_URL . '/ai.php', 'csrf' => csrf_token(), 'me' => $me['name'], 'aiOff' => ai_key() === '', 'hospitalNames' => $names]) . ';</script>';
 scripts(true);
 ?>
 <script>

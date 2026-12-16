@@ -120,7 +120,7 @@ case 'state':
     }
     json_out(['role' => $role, 'me' => $isStaff ? $me['name'] : null, 'project' => $project, 'boards' => $boards,
         'messages' => q('SELECT id,sender,sender_name,body,created_at FROM messages WHERE hospital_id=? ORDER BY id', [$hid])->fetchAll(),
-        'videos' => $videos, 'ai' => ANTHROPIC_API_KEY !== '']);
+        'videos' => $videos, 'ai' => ai_key() !== '']);
 
 case 'save_review':
     need(!$isStaff, '病院の方だけが入力できます');

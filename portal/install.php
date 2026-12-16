@@ -1,6 +1,7 @@
 <?php
 // 初回だけ使う設定画面：テーブルを作り、最初のスタッフのアカウントを作る。
 // 終わったら、このファイルはサーバーから削除してください。
+if (!file_exists(__DIR__ . '/config.php')) { require __DIR__ . '/inc/setup_wizard.php'; exit; }
 require __DIR__ . '/inc/bootstrap.php';
 require __DIR__ . '/inc/schema.php';
 
@@ -29,15 +30,15 @@ if (is_file($seed) && !q("SELECT path FROM tool_docs WHERE path='config/rules'")
     $j = json_decode((string)file_get_contents($seed), true);
     if (is_array($j) && isset($j['data'])) q("INSERT INTO tool_docs (path,coll,data,deleted,updated_at) VALUES ('config/rules','config',?,0,NOW(6))", [json_encode($j['data'], JSON_UNESCAPED_UNICODE)]);
 }
-page_start('初期設定', 'admin', h(COMPANY_NAME) . '｜' . h(SERVICE_NAME) . ' 映像制作ダッシュボード');
+page_start('初期設定（2/2）', 'admin', h(COMPANY_NAME) . '｜' . h(SERVICE_NAME) . ' 映像制作ダッシュボード');
 ?>
 <main class="narrow">
-<h1>初期設定</h1>
+<h1>初期設定（2/2）：最初のスタッフ</h1>
 <?php if ($has): ?>
   <p class="ok">設定は完了しています。<strong>この install.php をサーバーから削除してください。</strong></p>
   <p><a class="btn" href="admin/index.php">ダッシュボードへ</a></p>
   <p class="small">保存フォルダ：<?= h(STORAGE_DIR) ?>（<?= is_writable(STORAGE_DIR) ? '書き込みOK' : '<b class="err">書き込みできません。パーミッションを確認してください</b>' ?>）</p>
-  <p class="small">ナビ子様（Claude API）：<?= ANTHROPIC_API_KEY !== '' ? 'APIキーが入っています' : '<b class="err">APIキーが入っていません（config.php の ANTHROPIC_API_KEY）</b>' ?></p>
+  <p class="small">ナビ子様（Claude API）：<?= ai_key() !== '' ? 'APIキーが入っています' : '<b class="err">APIキーはまだです（あとで、ダッシュボードの「スタッフ・設定」から入れられます）</b>' ?></p>
   <p class="small">PHP：<?= h(PHP_VERSION) ?>（8.1以上が必要）／アップロードの上限 post_max_size：<?= h(ini_get('post_max_size')) ?>（40M以上を推奨）</p>
 <?php else: ?>
   <p>テーブルを作成しました。最初のスタッフ（営業・制作）のアカウントを作ってください。</p>

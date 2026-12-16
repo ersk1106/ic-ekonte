@@ -23,7 +23,7 @@ $hid = (int)($_GET['pid'] ?? 0);
 if ($me) $role = 'staff';
 elseif ($hid && client_hospital_id() === $hid) $role = 'client';
 else json_out(['error' => 'ログインし直してください', 'relogin' => true, 'code' => 'not_granted'], 401);
-if (ANTHROPIC_API_KEY === '') json_out(['error' => 'ナビ子が使えるように設定されていません（APIキーがありません）', 'code' => 'not_granted'], 503);
+if (ai_key() === '') json_out(['error' => 'ナビ子が使えるように設定されていません（APIキーがありません）', 'code' => 'not_granted'], 503);
 
 $raw = (string)file_get_contents('php://input');
 $maxBytes = $role === 'staff' ? 30 * 1024 * 1024 : 6 * 1024 * 1024;
@@ -83,7 +83,7 @@ echo ': ' . str_repeat(' ', 2048) . "\n\n"; @flush();   // 途中でためこむ
 
 $usage = ['in' => 0, 'out' => 0]; $status = 'ok';
 try {
-    $client = new Client(apiKey: ANTHROPIC_API_KEY);
+    $client = new Client(apiKey: ai_key());
     $params = [
         'model' => AI_MODEL,
         'maxTokens' => $maxTokens,

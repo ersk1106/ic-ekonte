@@ -2,7 +2,7 @@ Options -Indexes
 DirectoryIndex index.php
 
 # 外から開けてはいけないファイル（設定・部品・作業用）
-<FilesMatch "^(config\.php|config\.sample\.php|composer\.(json|lock)|build_assets\.py|make_zip\.sh|README\.md|\.user\.ini)$">
+<FilesMatch "^(config\.php|config\.sample\.php|composer\.(json|lock)|build_assets\.py|make_zip\.sh|unzip\.php|README\.md|\.user\.ini)$">
   Require all denied
 </FilesMatch>
 RedirectMatch 403 ^.*/(vendor|inc|storage|assets_src)/

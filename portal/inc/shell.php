@@ -17,7 +17,7 @@ function render_hospital(array $hp, string $role, string $headerRight): void
         'client' => $hp['name'],
         'learnUrl' => $base . '/admin/learn.php',
         'me' => $role === 'staff' ? (staff()['name'] ?? '') : '',
-        'aiOff' => ANTHROPIC_API_KEY === '',
+        'aiOff' => ai_key() === '',
     ];
     $left = h(COMPANY_NAME) . '｜' . h(SERVICE_NAME) . ($role === 'staff' ? ' 映像制作ダッシュボード' : '');
     page_start($hp['name'], $role === 'staff' ? 'admin' : 'client', $left, $headerRight);

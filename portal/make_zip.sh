@@ -13,4 +13,6 @@ rm -rf dist/icnavi/storage/* && cp storage/.htaccess dist/icnavi/storage/
 find dist/icnavi/vendor -type d \( -name .git -o -name .github -o -name tests -o -name test -o -name examples -o -name docs -o -name scripts \) -prune -exec rm -rf {} +
 find dist/icnavi/vendor -type f \( -name '*.md' -o -name 'phpunit*' -o -name '.git*' \) -delete
 (cd dist && zip -qr icnavi-portal.zip icnavi)
+# サーバーに上げる2つ（ZIP と展開用の unzip.php）をまとめる
+mkdir -p dist/set && cp dist/icnavi-portal.zip unzip.php dist/set/
 du -sh dist/icnavi dist/icnavi-portal.zip

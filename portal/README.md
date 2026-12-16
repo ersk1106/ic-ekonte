@@ -12,18 +12,15 @@
 - Claude API のキー（ナビ子様・ナビ子を使う場合。下の「ナビ子の設定」）
 
 ## 設置の手順
-1. `dist/icnavi-portal.zip` を展開し、`icnavi` フォルダをサーバーの公開フォルダにアップロードします（例：`public_html/icnavi/`）。
-   ZIPは `sh make_zip.sh` で作れます（中に必要な部品（vendor）も入っています。サーバーで composer を使う必要はありません）。
-2. サーバーの管理画面で MySQL のデータベースとユーザーを作ります（文字コードは utf8mb4）。
-3. `config.sample.php` をコピーして `config.php` という名前にし、データベース・URL・メールの送信元・APIキーを書き換えます。
-   - `STORAGE_DIR`（ファイルの保存場所）は、できれば公開フォルダの外にします（例：`/home/ユーザー名/icnavi_storage`）。
-4. ブラウザで `https://（設置したURL）/install.php` を開き、最初のスタッフのアカウントを作ります。
-   画面に出る確認（保存フォルダ・APIキー・PHPのバージョン・アップロードの上限）がすべてOKか見てください。
-5. **終わったら `install.php` をサーバーから削除**します。
-6. `/admin/` にログインし、「＋ 病院を登録」から病院を登録します。登録した直後の「病院の設定」に、その病院のURLと暗証番号が出ます。
+エックスサーバーの場合の詳しい手順は `docs/setup_xserver.html`。
+1. `sh make_zip.sh` で `dist/set/`（`icnavi-portal.zip` と `unzip.php`）を作り、2つを公開フォルダに上げます（vendor 込みなので composer は不要）。
+2. サーバーの管理画面で MySQL のデータベースとユーザーを作ります（utf8mb4）。
+3. `https://（ドメイン）/unzip.php` を開いて展開 → `icnavi/install.php` の画面でデータベースなどを入れると `config.php` ができます（書き込めないときは config.php をダウンロードして手で上げる）。
+4. 最初のスタッフのアカウントを作り、**`install.php` を削除**します。
+5. `/icnavi/admin/` にログインし、「＋ 病院を登録」。登録した直後の「病院の設定」に、その病院のURLと暗証番号が出ます。
 
 ## ナビ子の設定（Claude API）
-- Claude Console（https://console.anthropic.com/）にログインし、「API Keys」でキーを作って `config.php` の `ANTHROPIC_API_KEY` に入れます。キーはサーバーの config.php にだけ置き、画面やメールには出しません。
+- Claude Console（https://console.anthropic.com/）の「API Keys」でキーを作り、ダッシュボードの「スタッフ・設定」に貼り付けて「つながるか試す」。キーは保存フォルダ（公開フォルダの外）の `ai_key.php` に置き、画面やメールには出しません（`config.php` の `ANTHROPIC_API_KEY` に書いた場合はそちらが優先）。
 - モデルは `AI_MODEL`（初期値 `claude-opus-5-5`）。絵コンテ作成など重い処理は考える深さを上げ（effort high）、ふだんの相談は標準（medium）で使います。
 - 安全のための判定で返事が断られたときは、自動で別のモデルが引き継ぐ設定（server-side fallback）を入れてあります。
 - 病院の方の「ナビ子に相談」は、1病院あたり1日 `AI_CLIENT_DAILY_LIMIT` 回（初期値60回）まで。道具（絵コンテの書き換え）は使えません。
